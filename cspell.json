@@ -1,0 +1,5 @@
+{
+  "version": "0.2",
+  "ignorePaths": ["node_modules/**", ".next/**", ".env"],
+  "words": ["mpesa", "Kimani", "Greenview", "Nakuru", "Ssekamatte", "Makamba", "Jasper", "Bagambe", "Kenyatta", "Moi", "Kisumu", "Mombasa", "Ngong", "Diani"]
+}
