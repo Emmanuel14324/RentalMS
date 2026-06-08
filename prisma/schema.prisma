@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenants   Tenant[]
+  payments  Payment[]
+}
+
+model Tenant {
+  id              String   @id @default(cuid())
+  firstName       String
+  lastName        String
+  email           String
+  phone           String
+  emergencyContact String
+  emergencyPhone  String
+  address         String
+  idNumber        String   @unique
+  moveInDate      DateTime
+  status          String   @default("active")
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  payments  Payment[]
+  beds      Bed[]
+}
+
+model Property {
+  id          String   @id @default(cuid())
+  name        String
+  address     String
+  type        String
+  totalUnits  Int
+  floorCount  Int
+  description String?
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  rooms Room[]
+}
+
+model Room {
+  id          String   @id @default(cuid())
+  roomNumber  String
+  floor       Int
+  type        String
+  capacity    Int
+  monthlyRent Int
+  status      String   @default("vacant")
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  beds Bed[]
+}
+
+model Bed {
+  id          String   @id @default(cuid())
+  bedNumber   String
+  status      String   @default("vacant")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  roomId String
+  room   Room   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  amount          Int
+  method          String   @default("cash")
+  month           String
+  year            Int
+  status          String   @default("pending")
+  dueDate         DateTime
+  paidAt          DateTime?
+  referenceNumber String?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  userId   String
+  user     User     @relation(fields: [userId], references: [id])
+
+  tenantId String
+  tenant   Tenant   @relation(fields: [tenantId], references: [id])
+}
