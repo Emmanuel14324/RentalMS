@@ -77,7 +77,7 @@ export default function PaymentsPage() {
               Add Payment
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[75vh] w-full sm:w-[560px] overflow-auto">
             <DialogHeader>
               <DialogTitle>Add New Payment</DialogTitle>
             </DialogHeader>
@@ -157,46 +157,46 @@ function PaymentForm({ tenants, onSuccess }: { tenants: any[]; onSuccess: () => 
   ];
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-3 text-sm">
       <div>
         <Label htmlFor="tenantId">Tenant *</Label>
-        <select id="tenantId" value={formData.tenantId} onChange={(e) => setFormData({ ...formData, tenantId: e.target.value })} className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" required>
+        <select id="tenantId" value={formData.tenantId} onChange={(e) => setFormData({ ...formData, tenantId: e.target.value })} className="mt-1 flex h-8 w-full rounded-md border border-input bg-background px-2 text-sm" required>
           <option value="">Select Tenant</option>
           {tenants.map((t: any) => <option key={t.id} value={t.id}>{t.firstName} {t.lastName}</option>)}
         </select>
       </div>
       <div>
         <Label htmlFor="amount">Amount *</Label>
-        <Input id="amount" type="number" value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: e.target.value })} required />
+        <Input id="amount" type="number" value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: e.target.value })} required className="h-8" />
       </div>
       <div>
         <Label htmlFor="method">Method *</Label>
-        <select id="method" value={formData.method} onChange={(e) => setFormData({ ...formData, method: e.target.value })} className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+        <select id="method" value={formData.method} onChange={(e) => setFormData({ ...formData, method: e.target.value })} className="mt-1 flex h-8 w-full rounded-md border border-input bg-background px-2 text-sm">
           {["cash","bank_transfer","check","card"].map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <Label htmlFor="month">Month *</Label>
-          <select id="month" value={formData.month} onChange={(e) => setFormData({ ...formData, month: e.target.value })} className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" required>
+          <select id="month" value={formData.month} onChange={(e) => setFormData({ ...formData, month: e.target.value })} className="mt-1 flex h-8 w-full rounded-md border border-input bg-background px-2 text-sm" required>
             <option value="">Select Month</option>
             {months.map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </div>
         <div>
           <Label htmlFor="year">Year *</Label>
-          <Input id="year" type="number" value={formData.year} onChange={(e) => setFormData({ ...formData, year: e.target.value })} required />
+          <Input id="year" type="number" value={formData.year} onChange={(e) => setFormData({ ...formData, year: e.target.value })} required className="h-8" />
         </div>
       </div>
       <div>
         <Label htmlFor="dueDate">Due Date *</Label>
-        <Input id="dueDate" type="date" value={formData.dueDate} onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })} required />
+        <Input id="dueDate" type="date" value={formData.dueDate} onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })} required className="h-8" />
       </div>
       <div>
         <Label htmlFor="notes">Notes</Label>
-        <textarea id="notes" value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} className="mt-1 flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+        <textarea id="notes" rows={3} value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} className="mt-1 w-full rounded-md border border-input px-2 py-1 text-sm" />
       </div>
-      <Button type="submit" className="w-full">Add Payment</Button>
+      <Button type="submit" className="w-full py-1">Add Payment</Button>
     </form>
   );
 }

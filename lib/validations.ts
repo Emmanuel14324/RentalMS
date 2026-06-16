@@ -41,6 +41,7 @@ export const roomSchema = z.object({
   monthlyRent: z.number().min(0, "Rent must be non-negative"),
   status: z.enum(["vacant", "occupied", "maintenance"]).default("vacant"),
   description: z.string().optional(),
+  images: z.array(z.string()).optional(),
   propertyId: z.string().min(1, "Property ID is required"),
 });
 

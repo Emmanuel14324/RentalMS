@@ -45,7 +45,10 @@ export async function POST(request: NextRequest) {
     const validatedData = roomSchema.parse(body);
 
     const room = await db.room.create({
-      data: validatedData,
+      data: {
+        ...validatedData,
+        images: validatedData.images || [],
+      },
     });
 
     return NextResponse.json(room, { status: 201 });

@@ -125,10 +125,10 @@ export default function PropertiesPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge variant={property.status === "active" ? "default" : "secondary"}>
+                    <Badge variant={property.status === "active" ? "success" : "secondary"}>
                       {property.status}
                     </Badge>
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(property.id)}>
+                    <Button variant="destructive" size="icon" onClick={() => handleDelete(property.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>

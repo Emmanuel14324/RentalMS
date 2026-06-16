@@ -75,7 +75,7 @@ export default function RoomsPage() {
               Add Room
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[75vh] w-full sm:w-[640px] overflow-auto">
             <DialogHeader>
               <DialogTitle>Add New Room</DialogTitle>
             </DialogHeader>
@@ -124,20 +124,31 @@ function RoomForm({ properties, onSuccess }: { properties: any[]; onSuccess: () 
     capacity: "",
     monthlyRent: "",
     propertyId: "",
+    description: "",
+    images: [] as string[],
   });
+  const [uploading, setUploading] = useState(false);
   const { toast } = useToast();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      const body = {
+        roomNumber: formData.roomNumber,
+        floor: Number(formData.floor),
+        type: formData.type,
+        capacity: Number(formData.capacity),
+        monthlyRent: Number(formData.monthlyRent),
+        propertyId: formData.propertyId,
+        status: "vacant",
+        description: formData.description,
+        images: formData.images || [],
+      };
+
       const res = await fetch("/api/rooms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...formData,
-          status: "vacant",
-          description: "",
-        }),
+        body: JSON.stringify(body),
       });
       const result = await res.json();
       if (res.ok) {
@@ -151,29 +162,53 @@ function RoomForm({ properties, onSuccess }: { properties: any[]; onSuccess: () 
     }
   };
 
+  const handleFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      Array.from(files).forEach((f) => fd.append("images", f));
+      const res = await fetch("/api/uploads", { method: "POST", body: fd });
+      const data = await res.json();
+      if (data.urls) {
+        setFormData((prev) => ({ ...prev, images: [...(prev.images || []), ...data.urls] }));
+      } else {
+        toast({ title: "Upload failed" });
+      }
+    } catch (err) {
+      toast({ title: "Upload failed" });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const removeImage = (url: string) => {
+    setFormData((prev) => ({ ...prev, images: (prev.images || []).filter((u) => u !== url) }));
+  };
+
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-3 text-sm">
       <div>
         <Label htmlFor="roomNumber">Room Number *</Label>
-        <Input id="roomNumber" value={formData.roomNumber} onChange={(e) => setFormData({ ...formData, roomNumber: e.target.value })} required />
+        <Input id="roomNumber" value={formData.roomNumber} onChange={(e) => setFormData({ ...formData, roomNumber: e.target.value })} required className="h-8" />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <Label htmlFor="floor">Floor *</Label>
-          <Input id="floor" type="number" value={formData.floor} onChange={(e) => setFormData({ ...formData, floor: e.target.value })} required />
+          <Input id="floor" type="number" value={formData.floor} onChange={(e) => setFormData({ ...formData, floor: e.target.value })} required className="h-8" />
         </div>
         <div>
           <Label htmlFor="capacity">Capacity *</Label>
-          <Input id="capacity" type="number" value={formData.capacity} onChange={(e) => setFormData({ ...formData, capacity: e.target.value })} required />
+          <Input id="capacity" type="number" value={formData.capacity} onChange={(e) => setFormData({ ...formData, capacity: e.target.value })} required className="h-8" />
         </div>
       </div>
       <div>
         <Label htmlFor="type">Room Type *</Label>
-        <Input id="type" value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} placeholder="Single, Double, Dorm" required />
+        <Input id="type" value={formData.type} onChange={(e) => setFormData({ ...formData, type: e.target.value })} placeholder="Single, Double, Dorm" required className="h-8" />
       </div>
       <div>
         <Label htmlFor="monthlyRent">Monthly Rent *</Label>
-        <Input id="monthlyRent" type="number" value={formData.monthlyRent} onChange={(e) => setFormData({ ...formData, monthlyRent: e.target.value })} required />
+        <Input id="monthlyRent" type="number" value={formData.monthlyRent} onChange={(e) => setFormData({ ...formData, monthlyRent: e.target.value })} required className="h-8" />
       </div>
       <div>
         <Label htmlFor="propertyId">Property *</Label>
@@ -190,7 +225,24 @@ function RoomForm({ properties, onSuccess }: { properties: any[]; onSuccess: () 
           ))}
         </select>
       </div>
-      <Button type="submit" className="w-full">Add Room</Button>
+      <div>
+        <Label htmlFor="description">Description</Label>
+        <textarea id="description" rows={3} value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} className="mt-1 w-full rounded-md border border-input px-2 py-1 text-sm" />
+      </div>
+      <div>
+        <Label htmlFor="images">Images</Label>
+        <input id="images" type="file" accept="image/*" multiple onChange={(e) => handleFiles(e.target.files)} className="mt-1" />
+        {uploading && <div className="text-sm text-muted-foreground">Uploading...</div>}
+        <div className="mt-2 flex gap-2 flex-wrap">
+          {(formData.images || []).map((url) => (
+            <div key={url} className="relative w-16 h-16 rounded overflow-hidden border">
+              <img src={url} alt="preview" className="object-cover w-full h-full" />
+              <button type="button" onClick={() => removeImage(url)} className="absolute top-0 right-0 bg-black/50 text-white text-xs px-1 leading-none">×</button>
+            </div>
+          ))}
+        </div>
+      </div>
+      <Button type="submit" className="w-full py-1">Add Room</Button>
     </form>
   );
 }
