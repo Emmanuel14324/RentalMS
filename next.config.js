@@ -1,8 +1,6 @@
-/** @type {import("next").NextConfig} */
 const nextConfig = {
-  images: {
-    remotePatterns: [{ hostname: "res.cloudinary.com" }],
-  },
+  output: 'export',
+  images: { unoptimized: true },
+  basePath: '/RentalMS',  // ✅ Must match your repo name
+  assetPrefix: '/RentalMS/',  // ✅ Must match your repo name
 };
-
-module.exports = nextConfig;
